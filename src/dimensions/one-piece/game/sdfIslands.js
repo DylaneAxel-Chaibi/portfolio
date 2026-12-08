@@ -149,10 +149,16 @@ const opUnion = /*#__PURE__*/ Fn(([a, b]) => {
 // ---------------------------------------------------------------------------
 const mapAlabastaTSL = /*#__PURE__*/ Fn(([p]) => {
   const r = length(p.xz);
+  const ang = atan(p.z, p.x);
 
-  // Full circular desert continent with wind-rippled golden dunes on BOTH sides
-  const coastNoise = fbm2(p.xz.mul(0.025)).mul(7.5).sub(3.5);
-  const islandMask = smoothstep(70.0, 52.0, r.add(coastNoise));
+  // Vector-like shoreline harmonics create an irregular, wind-worn desert coast.
+  const coastShape = cos(ang.mul(3.0).add(0.35)).mul(4.0)
+    .add(sin(ang.mul(5.0).sub(0.8)).mul(2.2))
+    .add(cos(ang.mul(8.0).add(0.5)).mul(0.9));
+  const coastRadius = float(62.0).add(coastShape);
+  const coastNoise = fbm2(p.xz.mul(0.025)).mul(4.0).sub(1.5);
+  const islandMask = smoothstep(coastRadius.add(7.0), coastRadius.sub(12.0), r.add(coastNoise));
+  const shoreBand = smoothstep(coastRadius.sub(12.0), coastRadius.sub(3.0), r.add(coastNoise));
   const duneWave = sin(p.x.mul(0.16).add(p.z.mul(0.11))).mul(1.1)
     .add(cos(p.z.mul(0.21).sub(p.x.mul(0.09))).mul(0.7));
 
@@ -169,11 +175,11 @@ const mapAlabastaTSL = /*#__PURE__*/ Fn(([p]) => {
   const riverCarve = smoothstep(5.5, 2.2, riverDist).mul(smoothstep(-42.0, -18.0, p.z)).mul(islandMask).mul(7.4);
 
   const terrainH = desertH.add(ridgeH).sub(riverCarve);
-  const dTerrain = p.y.sub(terrainH).mul(0.72);
+  const dTerrain = max(p.y.sub(terrainH).mul(0.72), r.sub(coastRadius));
 
   const matTerrain = riverCarve.greaterThan(4.2).and(p.y.lessThan(2.5)).select(
-    float(2.0), // turquoise Sandora River
-    ridgeH.greaterThan(4.0).select(float(3.0), float(1.0))
+    float(2.0),
+    ridgeH.greaterThan(4.0).select(float(3.0), shoreBand.greaterThan(0.1).select(float(9.0), float(1.0)))
   );
   let res = vec2(dTerrain, matTerrain);
 
@@ -236,10 +242,15 @@ const mapEggheadTSL = /*#__PURE__*/ Fn(([p]) => {
   const ang = atan(p.z, p.x);
 
   // Fluted tropical sea cliffs (radius ~52, height 14m)
-  const fluted = sin(ang.mul(22.0)).mul(1.6);
-  const cliffMask = smoothstep(54.0, 44.0, r.add(fluted));
+  const fluted = sin(ang.mul(5.0).add(0.4)).mul(2.8)
+    .add(cos(ang.mul(3.0).sub(0.7)).mul(1.7))
+    .add(sin(ang.mul(9.0).add(0.2)).mul(0.65));
+  const coastRadius = float(49.0).add(fluted);
+  const cliffMask = smoothstep(coastRadius.add(4.0), coastRadius.sub(8.0), r);
+  const shoreBand = smoothstep(coastRadius.sub(11.0), coastRadius.sub(3.0), r);
   const baseH = cliffMask.mul(20.0).sub(6.0);
-  let res = vec2(p.y.sub(baseH).mul(0.72), float(15.0));
+  const coastMaterial = shoreBand.greaterThan(0.1).select(float(16.0), float(15.0));
+  let res = vec2(max(p.y.sub(baseH).mul(0.72), r.sub(coastRadius)), coastMaterial);
 
   // Giant Lower Broken Eggshell Cup (center y = 24, radius 21, zigzag rim)
   const zigzag = abs(fract(ang.mul(2.5)).sub(0.5)).mul(7.5);
@@ -289,8 +300,10 @@ const getMaterialColor = /*#__PURE__*/ Fn(([matId]) => {
   .ElseIf(matId.lessThan(6.5), () => { c.assign(vec3(0.76, 0.68, 0.84)); }) // 6: Lavender domes
   .ElseIf(matId.lessThan(7.5), () => { c.assign(vec3(0.97, 0.97, 0.99)); }) // 7: White marble / shell / cloud
   .ElseIf(matId.lessThan(8.5), () => { c.assign(vec3(0.98, 0.78, 0.22)); }) // 8: Gleaming gold
+  .ElseIf(matId.lessThan(9.5), () => { c.assign(vec3(0.82, 0.72, 0.5)); }) // 9: pale desert shoreline
   .ElseIf(matId.lessThan(14.5), () => { c.assign(vec3(0.66, 0.22, 0.74)); }) // 14: Punk Records purple
   .ElseIf(matId.lessThan(15.5), () => { c.assign(vec3(0.24, 0.62, 0.32)); }) // 15: Tropical cliff foliage
+  .ElseIf(matId.lessThan(16.5), () => { c.assign(vec3(0.72, 0.78, 0.72)); }) // 16: pale volcanic shoreline
   .Else(() => { c.assign(vec3(0.14, 0.88, 0.96)); }); // 18: Glowing cyan hologram
 
   return c;

@@ -1,8 +1,54 @@
-import { forwardRef, useMemo, useRef } from 'react';
+import { forwardRef, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 const TAU = Math.PI * 2;
+
+function createSolarPanelTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 384;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Unable to create the solar panel texture.');
+
+  context.fillStyle = '#0a1f38';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = '#123e67';
+  context.fillRect(10, 10, 492, 364);
+
+  for (let row = 0; row < 8; row++) {
+    for (let column = 0; column < 10; column++) {
+      context.fillStyle = (row + column) % 2 === 0 ? '#164d78' : '#1a5b88';
+      context.fillRect(18 + column * 47, 18 + row * 44, 43, 40);
+    }
+  }
+
+  context.strokeStyle = 'rgba(177, 220, 244, 0.62)';
+  context.lineWidth = 2;
+  for (let column = 0; column <= 10; column++) {
+    const x = 14 + column * 48;
+    context.beginPath();
+    context.moveTo(x, 12);
+    context.lineTo(x, 372);
+    context.stroke();
+  }
+  for (let row = 0; row <= 8; row++) {
+    const y = 14 + row * 45;
+    context.beginPath();
+    context.moveTo(12, y);
+    context.lineTo(500, y);
+    context.stroke();
+  }
+
+  context.strokeStyle = '#cbd5e1';
+  context.lineWidth = 8;
+  context.strokeRect(6, 6, 500, 372);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
 
 export interface EnduranceHandles {
   root: THREE.Group;
@@ -13,14 +59,39 @@ export interface EnduranceHandles {
 interface EnduranceProps {
   transitPulseRef: React.MutableRefObject<number>;
   travelDirRef: React.MutableRefObject<number>;
+  cinematic?: boolean;
 }
 
 export const Endurance = forwardRef<THREE.Group, EnduranceProps>(
-  ({ transitPulseRef, travelDirRef }, ref) => {
+  ({ transitPulseRef, travelDirRef, cinematic = false }, ref) => {
     const pivotRef = useRef<THREE.Group>(null);
     const centrifugeRef = useRef<THREE.Group>(null);
     const plumesRef = useRef<THREE.Mesh[]>([]);
     const engineLightRef = useRef<THREE.PointLight>(null);
+    const solarTexture = useMemo(
+      () => (cinematic ? createSolarPanelTexture() : null),
+      [cinematic],
+    );
+    const solarMaterial = useMemo(
+      () =>
+        solarTexture
+          ? new THREE.MeshStandardMaterial({
+              map: solarTexture,
+              side: THREE.DoubleSide,
+              metalness: 0.38,
+              roughness: 0.42,
+            })
+          : null,
+      [solarTexture],
+    );
+
+    useEffect(
+      () => () => {
+        solarTexture?.dispose();
+        solarMaterial?.dispose();
+      },
+      [solarTexture, solarMaterial],
+    );
 
     const modules = useMemo(() => {
       const count = 12;
@@ -86,21 +157,41 @@ export const Endurance = forwardRef<THREE.Group, EnduranceProps>(
                   rotation={[0, 0, m.ang + Math.PI / 2]}
                 >
                   <mesh>
-                    <boxGeometry args={[1.4, 1.0, 1.1]} />
+                    {cinematic ? (
+                      <cylinderGeometry args={[0.5, 0.58, 1.38, 20, 1]} />
+                    ) : (
+                      <boxGeometry args={[1.4, 1.0, 1.1]} />
+                    )}
                     <meshStandardMaterial
-                      color="#e2e8f0"
-                      metalness={0.68}
-                      roughness={0.3}
+                      color={cinematic ? '#aebdca' : '#e2e8f0'}
+                      metalness={cinematic ? 0.72 : 0.68}
+                      roughness={cinematic ? 0.34 : 0.3}
                     />
                   </mesh>
-                  <mesh position={[0, 0.56, 0]}>
-                    <boxGeometry args={[1.2, 0.2, 0.95]} />
+                  <mesh position={[0, cinematic ? 0.72 : 0.56, 0]}>
+                    {cinematic ? (
+                      <cylinderGeometry args={[0.39, 0.43, 0.12, 20]} />
+                    ) : (
+                      <boxGeometry args={[1.2, 0.2, 0.95]} />
+                    )}
                     <meshStandardMaterial
-                      color="#f8fafc"
-                      metalness={0.35}
-                      roughness={0.38}
+                      color={cinematic ? '#dce6ed' : '#f8fafc'}
+                      metalness={cinematic ? 0.62 : 0.35}
+                      roughness={cinematic ? 0.3 : 0.38}
                     />
                   </mesh>
+                  {cinematic && [-0.3, 0, 0.3].map((x) => (
+                    <mesh key={x} position={[x, 0.1, 0.49]}>
+                      <boxGeometry args={[0.18, 0.27, 0.025]} />
+                      <meshStandardMaterial
+                        color="#86d5ec"
+                        emissive="#1e7493"
+                        emissiveIntensity={0.6}
+                        metalness={0.48}
+                        roughness={0.16}
+                      />
+                    </mesh>
+                  ))}
 
                   {m.hasThruster && (
                     <mesh
@@ -139,6 +230,31 @@ export const Endurance = forwardRef<THREE.Group, EnduranceProps>(
                 </mesh>
               </group>
             ))}
+
+            {cinematic && solarMaterial && (
+              <>
+                <mesh>
+                  <torusGeometry args={[4.2, 0.09, 12, 96]} />
+                  <meshStandardMaterial color="#64748b" metalness={0.78} roughness={0.3} />
+                </mesh>
+                {[0, 1, 2, 3].map((array) => (
+                  <group key={array} rotation={[0, 0, array * Math.PI / 2 + Math.PI / 4]}>
+                    <mesh position={[0, 5.95, 0]}>
+                      <cylinderGeometry args={[0.075, 0.09, 3.5, 10]} />
+                      <meshStandardMaterial color="#9aa9b5" metalness={0.74} roughness={0.34} />
+                    </mesh>
+                    <mesh position={[0, 7.7, -0.02]}>
+                      <boxGeometry args={[3.55, 2.35, 0.12]} />
+                      <meshStandardMaterial color="#263b50" metalness={0.7} roughness={0.32} />
+                    </mesh>
+                    <mesh position={[0, 7.7, 0.06]}>
+                      <planeGeometry args={[3.42, 2.22]} />
+                      <primitive object={solarMaterial} attach="material" />
+                    </mesh>
+                  </group>
+                ))}
+              </>
+            )}
 
             {/* Central Docking Spoke */}
             <group rotation={[0, 0, Math.PI * 0.62]}>

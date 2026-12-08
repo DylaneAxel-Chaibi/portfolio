@@ -17,6 +17,7 @@ import {
   TorusGeometry,
   IcosahedronGeometry,
   BufferAttribute,
+  Shape,
   MeshStandardNodeMaterial,
   MeshBasicNodeMaterial,
   DoubleSide,
@@ -78,6 +79,81 @@ function seededRand(seed) {
   return () => {
     s = (s * 9301 + 49297) % 233280;
     return s / 233280;
+  };
+}
+
+function createVectorCoastline(theme, radius) {
+  const shape = new Shape();
+
+  if (theme === 'marineford') {
+    const appendArc = (from, to, baseRadius, centerZ = 0, direction = 1) => {
+      const step = 4 * direction;
+      for (
+        let degrees = from;
+        direction > 0 ? degrees <= to : degrees >= to;
+        degrees += step
+      ) {
+        const angle = degrees * Math.PI / 180;
+        const coastVariation = Math.sin(angle * 3.0 + 0.6) * 0.035
+          + Math.cos(angle * 5.0 - 0.4) * 0.018;
+        const r = (baseRadius + coastVariation) * radius;
+        shape.lineTo(Math.cos(angle) * r, centerZ * radius + Math.sin(angle) * r);
+      }
+    };
+
+    const start = 150 * Math.PI / 180;
+    shape.moveTo(Math.cos(start) * radius, Math.sin(start) * radius);
+    appendArc(150, 390, 1.0);
+    appendArc(390, 150, 0.43, 0.34, -1);
+    shape.closePath();
+  } else {
+    shape.moveTo(-0.25 * radius, -0.91 * radius);
+    shape.bezierCurveTo(
+      0.22 * radius, -1.03 * radius,
+      0.77 * radius, -0.76 * radius,
+      0.87 * radius, -0.28 * radius,
+    );
+    shape.bezierCurveTo(
+      1.02 * radius, 0.16 * radius,
+      0.63 * radius, 0.84 * radius,
+      0.11 * radius, 0.92 * radius,
+    );
+    shape.bezierCurveTo(
+      -0.39 * radius, 1.01 * radius,
+      -0.94 * radius, 0.62 * radius,
+      -0.91 * radius, 0.08 * radius,
+    );
+    shape.bezierCurveTo(
+      -0.98 * radius, -0.42 * radius,
+      -0.69 * radius, -0.82 * radius,
+      -0.25 * radius, -0.91 * radius,
+    );
+    shape.closePath();
+  }
+
+  const points = shape.getPoints(128);
+  return (x, z) => {
+    let inside = false;
+    let minDistanceSq = Infinity;
+    for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+      const a = points[i];
+      const b = points[j];
+      const dx = b.x - a.x;
+      const dz = b.y - a.y;
+      const lengthSq = dx * dx + dz * dz;
+      const t = lengthSq > 0
+        ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.y) * dz) / lengthSq))
+        : 0;
+      const nearX = a.x + dx * t;
+      const nearZ = a.y + dz * t;
+      minDistanceSq = Math.min(minDistanceSq, (x - nearX) ** 2 + (z - nearZ) ** 2);
+
+      if ((a.y > z) !== (b.y > z) && x < ((b.x - a.x) * (z - a.y)) / (b.y - a.y) + a.x) {
+        inside = !inside;
+      }
+    }
+    const distance = Math.sqrt(minDistanceSq);
+    return inside ? distance : -distance;
   };
 }
 
@@ -902,9 +978,10 @@ export function createMarineford(island, dockAngle) {
   const r = island.radius; // ~54
   const span = r * 2.9;
   const rand = seededRand(303);
+  const isWithinCoast = createVectorCoastline('marineford', r);
 
   // Crescent-shaped (half-moon) fortified island enclosing Oris Plaza & Crescent Bay
-  const terrainGeo = new PlaneGeometry(span, span, 76, 76);
+  const terrainGeo = new PlaneGeometry(span, span, 96, 96);
   terrainGeo.rotateX(-Math.PI / 2);
   const pos = terrainGeo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
@@ -918,15 +995,15 @@ export function createMarineford(island, dockAngle) {
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
-    const radial = Math.hypot(x, z) / (r * 1.05);
+    const coastDistance = isWithinCoast(x, z);
 
     let y = -16;
-    if (radial < 1.25) {
-      const falloff = Math.max(0, 1 - radial / 1.25);
-      // Carve deep crescent harbor bay on the +Z side
-      const bayDist = Math.hypot(x / 24, (z - 22) / 30);
-      const bayCarve = bayDist < 1.0 ? Math.pow(1 - bayDist, 0.7) * 20 : 0;
-      y = -14 + 21 * Math.pow(falloff, 0.9) - bayCarve;
+    if (coastDistance >= 0) {
+      const falloff = Math.min(1, coastDistance / 28);
+      const hills = fbm3(x * 0.045 + 3.4, 0.35, z * 0.045 + 8.2) * 1.8
+        + Math.sin(x * 0.08 + z * 0.035) * 0.35;
+      y = 0.45 + 4.8 * Math.pow(falloff, 0.85) + hills * falloff;
+      if (coastDistance < 3) y = Math.min(y, 1.2);
       // Flatten Oris Plaza
       if (z > -20 && z < 8 && Math.abs(x) < 22 && y > 3.5) {
         y = 5.0;
@@ -934,7 +1011,8 @@ export function createMarineford(island, dockAngle) {
     }
     pos.setY(i, y);
 
-    if (y < 0.2) col.copy(cWet);
+    if (coastDistance >= 0 && coastDistance < 5) col.copy(cWet).lerp(cBrick, coastDistance / 5);
+    else if (y < 0.2) col.copy(cWet);
     else if (y > 4.6 && y < 5.4) col.copy(cPlaza);
     else col.copy(cBrick).lerp(cStone, Math.min(1, Math.max(0, y / 12)));
 
@@ -1694,9 +1772,10 @@ export function createArlongPark(island, dockAngle) {
   const r = island.radius; // ~62
   const span = r * 2.9;
   const rand = seededRand(606);
+  const isWithinCoast = createVectorCoastline('arlong-park', r);
 
   // Tropical Conomi Island terrain with turquoise pool basin and rear cliffs
-  const terrainGeo = new PlaneGeometry(span, span, 72, 72);
+  const terrainGeo = new PlaneGeometry(span, span, 96, 96);
   terrainGeo.rotateX(-Math.PI / 2);
   const pos = terrainGeo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
@@ -1710,18 +1789,15 @@ export function createArlongPark(island, dockAngle) {
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
-    const angle = Math.atan2(z, x);
-    const coastNoise = fbm3(Math.cos(angle) * 1.5 + 1.9, 0.3, Math.sin(angle) * 1.5 + 1.9) * 0.14;
-    const effR = r * (1.02 + coastNoise);
-    const radial = Math.hypot(x, z) / effR;
+    const coastDistance = isWithinCoast(x, z);
 
     let y = -16;
     let isPlaza = false;
-    if (radial < 1.24) {
-      const falloff = Math.max(0, 1 - radial / 1.24);
+    if (coastDistance >= 0) {
+      const falloff = Math.min(1, coastDistance / 24);
       const ridge = z < -10 ? Math.max(0, (-z - 10) / r) * 12.0 : 0;
       const hill = fbm3(x * 0.05 + 2.4, 0.6, z * 0.05 + 5.1) * 2.4;
-      y = -14 + 19.5 * Math.pow(falloff, 0.8) + hill * falloff + ridge * falloff;
+      y = 0.45 + 5.4 * Math.pow(falloff, 0.85) + hill * falloff + ridge * falloff;
 
       // Flatten main Arlong Park plaza & carve central swimming pool
       if (Math.abs(x) < 24 && z > -24 && z < 28 && y > 3.0) {
@@ -1729,7 +1805,7 @@ export function createArlongPark(island, dockAngle) {
         isPlaza = true;
       }
       if (Math.abs(x) < 13 && z > 2 && z < 22) {
-        y = 1.1;
+        y = 0.4;
       }
     }
     pos.setY(i, y);
