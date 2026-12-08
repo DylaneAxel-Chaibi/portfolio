@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Grand Line Log — One Piece 3D Portfolio</title>
+  <meta name="description" content="Sail the Going Merry across the Grand Line to explore 4 One Piece project islands: Arlong Park, Alabasta, Marineford, and Egg Head." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏴‍☠️</text></svg>" />
+  <link rel="stylesheet" href="./game/style.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Loading Overlay -->
+  <div id="status" role="status" aria-live="polite">
+    <div class="status-card panel">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="status-eyebrow">Grand Line Log · Going Merry</div>
+      <div id="status-text">Initialising Grand Line WebGPU sea &amp; rigging Going Merry…</div>
+      <div class="status-progress" aria-hidden="true">
+        <div id="status-progress-fill" class="status-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title / Welcome Portfolio Overlay -->
+  <div id="title-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="owner-name">
+    <div class="card">
+      <span id="owner-brand" class="eyebrow">Grand Line Log · Going Merry Portfolio</span>
+      <h1 id="owner-name">Alex Mercer</h1>
+      <div id="owner-role" class="role-sub">Creative Technologist &amp; WebGPU Navigator</div>
+      <p id="owner-headline" class="lead">Set sail aboard the Going Merry and choose an island to explore its featured engineering and design project.</p>
+
+      <div class="section-lbl">Grand Line Sea &amp; Weather</div>
+      <div id="title-presets" class="pill-row" role="group" aria-label="Sea and weather presets"></div>
+
+      <div class="touch-hint">Click an island or choose one from the island bar to sail there. Drag the ocean to look around.</div>
+
+      <div class="btn-row">
+        <button id="btn-start-sail" class="btn btn-gold">🏴‍☠️ Set Sail (4 Islands)</button>
+        <button id="btn-browse-projects" class="btn btn-primary">🧭 Inspect Islands</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Inspection Drawer -->
+  <aside id="project-drawer" class="hidden" role="dialog" aria-modal="false" aria-labelledby="proj-title">
+    <div class="drawer-head">
+      <span id="proj-badge" class="eyebrow">ISLAND 01 / 04</span>
+      <button id="proj-close" class="close-x" title="Return to Helm (Esc)" aria-label="Close project drawer">✕</button>
+    </div>
+    <div id="proj-island-name" class="proj-sub"></div>
+    <h2 id="proj-title">Project Title</h2>
+    <div id="proj-tagline" class="proj-tagline"></div>
+    <p id="proj-desc" class="proj-desc"></p>
+
+    <div class="section-lbl">Logbook Highlights</div>
+    <ul id="proj-highlights" class="proj-list"></ul>
+
+    <div class="section-lbl">Tech Stack</div>
+    <div id="proj-tech" class="tag-row"></div>
+
+    <div class="drawer-footer">
+      <div class="btn-row" style="margin-top:0;">
+        <a id="proj-live" class="btn btn-gold" href="#" target="_blank" rel="noopener noreferrer">🚀 Live Demo</a>
+        <a id="proj-repo" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">★ Source Code</a>
+      </div>
+      <div class="drawer-nav">
+        <button id="proj-prev" class="btn btn-ghost">← Prev</button>
+        <button id="proj-match-mood" class="btn btn-ghost">🌊 Weather</button>
+        <button id="proj-next" class="btn btn-ghost">Next →</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- In-Game HUD -->
+  <div id="game-hud" class="hidden">
+    <div class="hud-top-zone">
+      <!-- Grand Line Islands Quick Bar -->
+      <nav id="island-dock-bar" class="island-bar panel interactive" aria-label="Grand Line islands"></nav>
+
+      <div class="hud-top-right">
+        <div class="hud-actions interactive">
+          <button id="btn-cam" class="mini-btn" title="Cycle Camera (C)" aria-label="Cycle Camera">📷 <span class="btn-lbl">Chase Cam</span></button>
+          <button id="btn-mute" class="mini-btn" title="Mute Audio (M)" aria-label="Toggle Sound">🔊 <span class="btn-lbl">Sound</span></button>
+        </div>
+        <div id="quality" class="panel interactive"></div>
+      </div>
+    </div>
+
+    <div id="hud-toast" role="status" aria-live="polite"></div>
+
+    <div class="hud-bottom-zone">
+      <div id="presets" class="panel interactive"></div>
+
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.181.2/build/three.webgpu.js",
+      "three/webgpu": "https://unpkg.com/three@0.181.2/build/three.webgpu.js",
+      "three/tsl": "https://unpkg.com/three@0.181.2/build/three.tsl.js",
+      "three/addons/": "https://unpkg.com/three@0.181.2/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import { startGame } from './game/main.js';
+    startGame({ shipUrls: ['./public/ship.glb', '../public/ship.glb'] }).catch((err) => {
+      console.error(err);
+      const statusText = document.getElementById('status-text');
+      if (statusText) statusText.textContent = 'Error: ' + err.message;
+    });
+  </script>
+</body>
+</html>

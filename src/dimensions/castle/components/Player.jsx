@@ -3,19 +3,21 @@ import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { CapsuleCollider, RigidBody } from '@react-three/rapier'
 
-const PLAYER_SCALE = 2.5
+const PLAYER_SCALE = 2
 const S = PLAYER_SCALE
 const WALK_SPEED = 1.6 * S
 const CAP_HALF_HEIGHT = 0.5 * S
 const CAP_RADIUS = 0.35 * S
 const FOOT_OFFSET = CAP_HALF_HEIGHT + CAP_RADIUS
-const EYE_HEIGHT = 1.5 * PLAYER_SCALE // camera height above the feet (lower = shorter)
+const EYE_HEIGHT = 1 * PLAYER_SCALE // camera height above the feet (lower = shorter)
 const FOV = 75
 const PITCH_LIMITS = [-1.4, 1.4]
 const AUTO_WALK_STOP_DISTANCE = 1.4
 const AUTO_WALK_STALL_TIME = 0.9
 const AUTO_WALK_PROGRESS_EPSILON = 0.01
 const AUTO_WALK_OVERSHOOT_DISTANCE = 0.5
+// const CENTER_OBJECT_X = -1.262
+// const CENTER_OBJECT_Z = 1.307
 
 // Starting camera rotation, same r / h as the debug panel (degrees)
 const START_R_DEG = 131.39 // yaw

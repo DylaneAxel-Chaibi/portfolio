@@ -10,6 +10,9 @@ const AstroverseScene = lazy(() =>
 const AstroverseOverlay = lazy(() =>
   import('./astroverse').then(({ AstroverseOverlay }) => ({ default: AstroverseOverlay })),
 )
+const OnePieceOverlay = lazy(() =>
+  import('./one-piece/OnePiecePage').then(({ OnePieceOverlay }) => ({ default: OnePieceOverlay })),
+)
 
 export const DIMENSIONS = [
   {
@@ -23,6 +26,11 @@ export const DIMENSIONS = [
     label: 'Astroverse',
     Scene: AstroverseScene,
     Overlay: AstroverseOverlay,
+  },
+  {
+    id: 'one-piece',
+    label: 'Grand Line',
+    Overlay: OnePieceOverlay,
   },
 ]
 

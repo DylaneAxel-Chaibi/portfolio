@@ -162,6 +162,7 @@ export default function DoorSigns({
   labels = SIGN_LABELS,
   extraLabels = EXTRA_SIGN_LABELS,
   onProjectsPortalEnter,
+  onSkillsPortalEnter,
 }) {
   const palette = useMemo(() => roomPalette(scene), [scene])
 
@@ -245,7 +246,12 @@ export default function DoorSigns({
               width: portalW,
               height: portalH,
               phase: s.phase,
-              onEnter: s.label === 'Projects' ? onProjectsPortalEnter : undefined,
+              onEnter:
+                s.label === 'Projects'
+                  ? onProjectsPortalEnter
+                  : s.label === 'Skills'
+                    ? onSkillsPortalEnter
+                    : undefined,
             },
           }
         })

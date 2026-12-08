@@ -341,7 +341,7 @@ function prepareRoomAssets(scene) {
   return prepared
 }
 
-export default function InfiniteCastle({ onProjectsPortalEnter }) {
+export default function InfiniteCastle({ onProjectsPortalEnter, onSkillsPortalEnter }) {
   const { scene } = useGLTF(ROOM_URL)
   const { room, collider } = useMemo(() => prepareRoomAssets(scene), [scene])
   const [moveTarget, setMoveTarget] = useState(null)
@@ -400,6 +400,7 @@ export default function InfiniteCastle({ onProjectsPortalEnter }) {
         ceilingY={room.ceilingY}
         floorY={room.floorY}
         onProjectsPortalEnter={onProjectsPortalEnter}
+        onSkillsPortalEnter={onSkillsPortalEnter}
       />
       <Physics gravity={[0, -20, 0]}>
         <RigidBody type="fixed" colliders={false}>

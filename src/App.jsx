@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { DEFAULT_DIMENSION, DIMENSIONS } from './dimensions/registry'
 
@@ -9,7 +9,14 @@ const EarthLaunchScene = lazy(() =>
 )
 
 export default function App() {
-  const [currentDimension, setCurrentDimension] = useState(DEFAULT_DIMENSION)
+  const getHashDimension = () =>
+    typeof window !== 'undefined'
+      ? window.location.hash.replace(/^#/, '')
+      : DEFAULT_DIMENSION
+  const initialDimension = DIMENSIONS.some(({ id }) => id === getHashDimension())
+    ? getHashDimension()
+    : DEFAULT_DIMENSION
+  const [currentDimension, setCurrentDimension] = useState(initialDimension)
   const [isLaunching, setIsLaunching] = useState(false)
   const [constrainedRenderProfile] = useState(() => {
     const coarsePointer =
@@ -25,29 +32,47 @@ export default function App() {
   const Scene = isLaunching ? EarthLaunchScene : dimension.Scene
   const Overlay = dimension.Overlay
 
+  useEffect(() => {
+    const onHashChange = () => {
+      const id = getHashDimension()
+      if (DIMENSIONS.some((item) => item.id === id)) {
+        setIsLaunching(false)
+        setCurrentDimension(id)
+      }
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  const enterDimension = (id) => {
+    setIsLaunching(false)
+    setCurrentDimension(id)
+    window.location.hash = id
+  }
+
   return (
     <div className="fixed inset-0">
-      <Canvas
-        shadows={!constrainedRenderProfile}
-        dpr={[1, constrainedRenderProfile ? 1.25 : 1.5]}
-        camera={{ fov: 75, near: 0.05, far: 500 }}
-      >
-        <Suspense fallback={null}>
-          <Scene
-            key={isLaunching ? 'earth-launch' : currentDimension}
-            autoLaunch={isLaunching}
-            onProjectsPortalEnter={() => setIsLaunching(true)}
-            onArrive={() => {
-              setIsLaunching(false)
-              setCurrentDimension('astroverse')
-            }}
-          />
-        </Suspense>
-      </Canvas>
+      {Scene && (
+        <Canvas
+          shadows={!constrainedRenderProfile}
+          dpr={[1, constrainedRenderProfile ? 1.25 : 1.5]}
+          camera={{ fov: 75, near: 0.05, far: 500 }}
+        >
+          <Suspense fallback={null}>
+            <Scene
+              key={isLaunching ? 'earth-launch' : currentDimension}
+              autoLaunch={isLaunching}
+              onProjectsPortalEnter={() => setIsLaunching(true)}
+              onSkillsPortalEnter={() => enterDimension('one-piece')}
+              onArrive={() => enterDimension('astroverse')}
+            />
+          </Suspense>
+        </Canvas>
+      )}
 
       {!isLaunching && Overlay && (
         <Suspense fallback={null}>
-          <Overlay onExit={() => setCurrentDimension(DEFAULT_DIMENSION)} />
+          <Overlay onExit={() => enterDimension(DEFAULT_DIMENSION)} />
         </Suspense>
       )}
       {!isLaunching &&

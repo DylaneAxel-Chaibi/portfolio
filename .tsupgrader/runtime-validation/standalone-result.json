@@ -1,0 +1,96 @@
+{
+  "planHash": "0eda3a7bfb7679cfcfac28fb0b634294bff57427715f383f58acb711558802ef",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-07T20:17:20.0722520Z",
+  "retryCount": 2,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E castle-portfolio@0.0.0 build\r\n\u003E vite build\r\n\r\n\u001B[36mvite v8.4.1 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u2713 704 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\ndist/index.html                               0.81 kB \u2502 gzip:   0.42 kB\r\ndist/assets/astroverse-DMQOuHwH.css          12.16 kB \u2502 gzip:   3.25 kB\r\ndist/assets/OnePiecePage-COoj06Eq.css        18.93 kB \u2502 gzip:   3.90 kB\r\ndist/assets/index-Bbqm01L9.css               25.43 kB \u2502 gzip:   4.91 kB\r\ndist/assets/rapier-CsGdZWhL.js                1.92 kB \u2502 gzip:   0.83 kB\r\ndist/assets/EarthLaunchScene-CtG6PgQP.js      4.85 kB \u2502 gzip:   2.12 kB\r\ndist/assets/Endurance-Ba2cnBt0.js            12.51 kB \u2502 gzip:   4.43 kB\r\ndist/assets/OnePiecePage-CK8fEr1x.js         12.99 kB \u2502 gzip:   4.20 kB\r\ndist/assets/astroverse-DW8-Cha7.js          214.25 kB \u2502 gzip:  67.73 kB\r\ndist/assets/main-XVSPQSE7.js                780.09 kB \u2502 gzip: 224.05 kB\r\ndist/assets/index-m19c6--V.js             1,147.95 kB \u2502 gzip: 314.63 kB\r\ndist/assets/castle-C6XD8j3d.js            2,398.36 kB \u2502 gzip: 894.39 kB\r\n\r\n\u001B[33m[plugin builtin:vite-reporter] \r\n(!) Some chunks are larger than 500 kB after minification. Consider:\r\n- Using dynamic import() to code-split the application\r\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\r\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001B[39m\r\n\u001B[32m\u2713 built in 963ms\u001B[39m\r\n",
+        "durationMs": 2769
+      },
+      {
+        "name": "lint",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E castle-portfolio@0.0.0 lint\r\n\u003E oxlint\r\n\r\nsrc/dimensions/one-piece/lib/material/sky.js:13:3: warning eslint(no-unused-vars): Identifier \u0027Fn\u0027 is imported but never used. help: Consider removing this import.\r\nsrc/dimensions/one-piece/lib/material/sky.js:15:3: warning eslint(no-unused-vars): Identifier \u0027vec3\u0027 is imported but never used. help: Consider removing this import.\r\nsrc/dimensions/one-piece/lib/material/oceanFloor.js:17:3: warning eslint(no-unused-vars): Identifier \u0027Vector3\u0027 is imported but never used. help: Consider removing this import.\r\nsrc/dimensions/one-piece/lib/material/oceanFloor.js:22:3: warning eslint(no-unused-vars): Identifier \u0027vec3\u0027 is imported but never used. help: Consider removing this import.\r\nsrc/dimensions/one-piece/lib/index.js:18:40: warning eslint(no-unused-vars): Identifier \u0027skyColor\u0027 is imported but never used. help: Consider removing this import.\r\nsrc/dimensions/one-piece/lib/index.js:22:10: warning eslint(no-unused-vars): Identifier \u0027PRESETS\u0027 is imported but never used. help: Consider removing this import.\r\nsrc/dimensions/one-piece/lib/index.js:22:19: warning eslint(no-unused-vars): Identifier \u0027PRESET_NAMES\u0027 is imported but never used. help: Consider removing this import.\r\nsrc/dimensions/one-piece/game/ship.js:5:3: warning eslint(no-unused-vars): Identifier \u0027Mesh\u0027 is imported but never used. help: Consider removing this import.\r\nsrc/dimensions/astroverse/scene/EarthLaunchScene.tsx:180:7: warning react(immutability): This value cannot be modified help: Modifying a value returned from a hook is not allowed. Consider moving the modification into the hook where the value is constructed\r\nsrc/dimensions/astroverse/scene/EarthLaunchScene.tsx:180:7: warning react(immutability): Cannot modify local variables after render completes help: This argument is a function which may reassign or mutate \u0060camera\u0060 after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead\r\nsrc/dimensions/castle/components/Portal.jsx:289:5: warning react(immutability): This value cannot be modified help: Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook\r\nsrc/dimensions/castle/components/Portal.jsx:289:5: warning react(immutability): Cannot modify local variables after render completes help: This argument is a function which may reassign or mutate \u0060built\u0060 after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead\r\nsrc/dimensions/castle/components/Portal.jsx:14:17: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.\r\nsrc/dimensions/one-piece/game/islands.js:29:3: warning eslint(no-unused-vars): Identifier \u0027float\u0027 is imported but never used. help: Consider removing this import.\r\nsrc/dimensions/one-piece/game/islands.js:36:3: warning eslint(no-unused-vars): Identifier \u0027abs\u0027 is imported but never used. help: Consider removing this import.\r\nsrc/dimensions/astroverse/ui/PlanetInfoCard.tsx:497:5: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.\r\nsrc/dimensions/astroverse/scene/CameraRig.tsx:167:5: warning react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: \u0027travelDirRef\u0027, \u0027shipRef\u0027, \u0027size.width\u0027, \u0027size.height\u0027, \u0027bodyPositionsRef\u0027, \u0027setWarpState\u0027, and \u0027camera.position\u0027 help: Either include it or remove the dependency array.\r\nsrc/dimensions/castle/components/DoorSigns.jsx:8:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between compone\n\u2026[truncated]",
+        "durationMs": 1132
+      },
+      {
+        "name": "home-page-serves",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\n\u003Chtml lang=\u0022en\u0022\u003E\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/svg\u002Bxml\u0022 href=\u0022/favicon.svg\u0022 /\u003E\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022 /\u003E\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.gstatic.com\u0022 crossorigin /\u003E\n    \u003Clink\n      href=\u0022https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600;700\u0026family=Space\u002BGrotesk:wght@400;500;600\u0026family=Space\u002BMono:wght@400;700\u0026display=swap\u0022\n      rel=\u0022stylesheet\u0022\n    /\u003E\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\n    \u003Ctitle\u003Ecastle-portfolio\u003C/title\u003E\n  \u003C/head\u003E\n  \u003Cbody\u003E\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.jsx\u0022\u003E\u003C/script\u003E\n  \u003C/body\u003E\n\u003C/html\u003E\n\n--- server output ---\n\r\n\u003E castle-portfolio@0.0.0 dev\r\n\u003E vite --host 127.0.0.1 --port 5182 --strictPort --bypass-lock\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v8.4.1\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m428\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m5182\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 1631
+      }
+    ],
+    "executions": [
+      {
+        "source": "production-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\BAB AL SAFA\\OneDrive\\Bureau\\Research papers\\portfolio\\castle-portfolio",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "lint",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "lint"
+        ],
+        "cwd": "C:\\Users\\BAB AL SAFA\\OneDrive\\Bureau\\Research papers\\portfolio\\castle-portfolio",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "home-page-serves",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "5182",
+          "--strictPort",
+          "--bypass-lock"
+        ],
+        "cwd": "C:\\Users\\BAB AL SAFA\\OneDrive\\Bureau\\Research papers\\portfolio\\castle-portfolio",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}
